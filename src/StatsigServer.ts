@@ -86,7 +86,10 @@ export default class StatsigServer {
       this._options,
       this._diagnostics,
     );
-    this._errorBoundary = new ErrorBoundary(secretKey);
+    this._errorBoundary = new ErrorBoundary(
+      secretKey,
+      this._options.networkOverrideFunc,
+    );
   }
 
   /**

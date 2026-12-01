@@ -5,6 +5,7 @@ import {
   StatsigUninitializedError,
 } from './Errors';
 import OutputLogger from './OutputLogger';
+import { NetworkOverrideFunc } from './StatsigOptions';
 import { getSDKType, getSDKVersion, getStatsigMetadata } from './utils/core';
 import safeFetch from './utils/safeFetch';
 
@@ -12,12 +13,17 @@ export const ExceptionEndpoint = 'https://statsigapi.net/v1/sdk_exception';
 
 export default class ErrorBoundary {
   private sdkKey: string;
+  private networkOverrideFunc: NetworkOverrideFunc | null;
   private statsigMetadata = getStatsigMetadata();
   private seen = new Set<string>();
   private outputLogger = OutputLogger.getLogger();
 
-  constructor(sdkKey: string) {
+  constructor(
+    sdkKey: string,
+    networkOverrideFunc: NetworkOverrideFunc | null = null,
+  ) {
     this.sdkKey = sdkKey;
+    this.networkOverrideFunc = networkOverrideFunc;
   }
 
   swallow<T>(task: () => T) {
@@ -80,7 +86,8 @@ export default class ErrorBoundary {
         info,
         statsigMetadata: this.statsigMetadata ?? {},
       });
-      safeFetch(ExceptionEndpoint, {
+      const fetcher = this.networkOverrideFunc ?? safeFetch;
+      fetcher(ExceptionEndpoint, {
         method: 'POST',
         headers: {
           'STATSIG-API-KEY': this.sdkKey,

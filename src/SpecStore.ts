@@ -14,6 +14,7 @@ import {
   ExplicitStatsigOptions,
   InitStrategy,
   LoggerInterface,
+  NetworkOverrideFunc,
 } from './StatsigOptions';
 import { poll } from './utils/core';
 import IDListUtil, { IDList } from './utils/IDListUtil';
@@ -75,6 +76,7 @@ export default class SpecStore {
   };
   private outputLogger = OutputLogger.getLogger();
   private sdkKey: string;
+  private networkOverrideFunc: NetworkOverrideFunc | null;
 
   public constructor(
     sdkKey: string,
@@ -83,6 +85,7 @@ export default class SpecStore {
     diagnostics: Diagnostics,
   ) {
     this.fetcher = fetcher;
+    this.networkOverrideFunc = options.networkOverrideFunc;
     this.api = options.api;
     this.apiForDownloadConfigSpecs = options.apiForDownloadConfigSpecs;
     this.rulesUpdatedCallback = options.rulesUpdatedCallback ?? null;
@@ -738,7 +741,8 @@ export default class SpecStore {
         step: 'network_request',
         metadata: { url: url },
       });
-      const res = await safeFetch(url, {
+      const fetcher = this.networkOverrideFunc ?? safeFetch;
+      const res = await fetcher(url, {
         method: 'GET',
         headers: {
           Range: `bytes=${readSize}-`,

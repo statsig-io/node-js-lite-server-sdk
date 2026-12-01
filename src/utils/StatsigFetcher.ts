@@ -2,7 +2,11 @@ import {
   StatsigLocalModeNetworkError,
   StatsigTooManyRequestsError,
 } from '../Errors';
-import { ExplicitStatsigOptions, RetryBackoffFunc } from '../StatsigOptions';
+import {
+  ExplicitStatsigOptions,
+  NetworkOverrideFunc,
+  RetryBackoffFunc,
+} from '../StatsigOptions';
 import { getSDKType, getSDKVersion } from './core';
 import Dispatcher from './Dispatcher';
 import safeFetch from './safeFetch';
@@ -17,6 +21,7 @@ export default class StatsigFetcher {
   private dispatcher: Dispatcher;
   private localMode: boolean;
   private sdkKey: string;
+  private networkOverrideFunc: NetworkOverrideFunc | null;
 
   public constructor(secretKey: string, options: ExplicitStatsigOptions) {
     this.sessionID = uuidv4();
@@ -25,6 +30,7 @@ export default class StatsigFetcher {
     this.dispatcher = new Dispatcher(200);
     this.localMode = options.localMode;
     this.sdkKey = secretKey;
+    this.networkOverrideFunc = options.networkOverrideFunc;
   }
 
   public dispatch(
@@ -100,7 +106,8 @@ export default class StatsigFetcher {
     if (body != null) {
       params['body'] = JSON.stringify(body);
     }
-    return safeFetch(url, params)
+    const fetcher = this.networkOverrideFunc ?? safeFetch;
+    return fetcher(url, params as RequestInit)
       .then((res) => {
         if ((!res.ok || retryStatusCodes.includes(res.status)) && retries > 0) {
           return this._retry(method, url, body, retries - 1, backoffAdjusted);

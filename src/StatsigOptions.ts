@@ -12,6 +12,10 @@ const DEFAULT_POST_LOGS_RETRY_BACKOFF = 1000;
 
 export type RulesUpdatedCallback = (rulesJSON: string, time: number) => void;
 export type RetryBackoffFunc = (retriesRemaining: number) => number;
+export type NetworkOverrideFunc = (
+  url: string,
+  params: RequestInit,
+) => Promise<Response>;
 
 export type StatsigEnvironment = {
   tier?: 'production' | 'staging' | 'development' | string;
@@ -46,6 +50,7 @@ export type ExplicitStatsigOptions = {
   postLogsRetryBackoff: RetryBackoffFunc | number;
   disableRulesetsSync: boolean;
   disableIdListsSync: boolean;
+  networkOverrideFunc: NetworkOverrideFunc | null;
 };
 
 /**
@@ -110,6 +115,10 @@ export function OptionsWithDefaults(
       opts.postLogsRetryBackoff ?? DEFAULT_POST_LOGS_RETRY_BACKOFF,
     disableRulesetsSync: opts.disableRulesetsSync ?? false,
     disableIdListsSync: opts.disableIdListsSync ?? false,
+    networkOverrideFunc: getFunction(
+      opts,
+      'networkOverrideFunc',
+    ) as NetworkOverrideFunc | null,
   };
 }
 

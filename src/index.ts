@@ -10,6 +10,7 @@ import {
   RulesUpdatedCallback,
   StatsigEnvironment,
   InitStrategy,
+  NetworkOverrideFunc,
   StatsigOptions,
 } from './StatsigOptions';
 import StatsigServer, {
@@ -27,6 +28,7 @@ export {
   StatsigOptions,
   StatsigEnvironment,
   InitStrategy,
+  NetworkOverrideFunc,
   IDataAdapter,
   AdapterResponse,
   StatsigServer,
